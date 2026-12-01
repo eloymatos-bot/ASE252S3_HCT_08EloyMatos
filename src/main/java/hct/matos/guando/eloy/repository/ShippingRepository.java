@@ -5,5 +5,5 @@ import java.util.List;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 public interface ShippingRepository extends JpaRepository<Shipping, Integer> {
-    List<Shipping> findByActiveOrderByIdAsc(boolean active);
+    List<Shipping> findByActiveOrderByRegistrationDateDesc(boolean active);
 }

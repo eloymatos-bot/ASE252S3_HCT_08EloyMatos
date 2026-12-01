@@ -1,14 +1,19 @@
-# Práctica de hackathon — backend
+# ValExpress — backend
 
-Spring Boot 3.5, Java 25 y SQL Server. Una sola entidad (`Task`) con CRUD, desactivación, restauración, importación CSV y reportes PDF/Excel. Sin seguridad, JWT, DTO ni Lombok. Es un ejemplo para aprender el recorrido; mañana se adapta al caso real.
+Spring Boot 3.5, Java 25, SQL Server y Swagger.
 
-## Ejecutar
+Los archivos para construir las tres imágenes Docker y desplegarlas con Compose están en [`deploy/`](deploy/README.md). Ejecuta sus comandos desde esa carpeta.
 
-1. En SQL Server ejecuta `sql/01_estructura.sql` y luego `sql/02_datos.sql`.
-2. Define `DB_URL`, `DB_USER` y `DB_PASSWORD` para tu SQL Server. Nunca subas la contraseña al repositorio.
-3. Ejecuta `mvn spring-boot:run`.
-4. Abre http://localhost:8080/swagger-ui/index.html.
+## Preparar la base de datos
 
-La API está en `/api/tasks`: GET, POST, PUT y PATCH para desactivar o restaurar. En Swagger también están `POST /api/tasks/import`, `GET /api/tasks/export/pdf` y `GET /api/tasks/export/excel`. Para importar, selecciona `examples/tasks.csv`, que tiene la cabecera `title,description` y diez filas. En esta práctica, cada campo CSV ocupa una sola columna y no contiene comas internas.
+Los scripts están en la rama [database](https://github.com/eloymatos-bot/Prueba_hackathon/tree/database/sql). Ejecuta `sqlhackathon.sql` en SQL Server y luego `INSERT.SQL` para crear 10 envíos. Ejecuta `JOINS.SQL` para ver la consulta y la vista entre envíos y eventos. Los códigos del CSV de ejemplo son diferentes de los 10 registros SQL.
 
-Los cuatro scripts de práctica para PBD están separados en `sql/pbd/`. Son plantillas en español para adaptar al caso de la hackathon; no son la estructura usada por esta API de ejemplo.
+## Iniciar
+
+Copia `.env.example` como `.env` y cambia `DB_PASSWORD` por la contraseña `sa` de tu SQL Server. Ajusta `DB_URL` si usas otro puerto o nombre de base de datos. `.env` está ignorado por Git. Desde la raíz del backend ejecuta `mvn spring-boot:run` y abre http://localhost:8080/swagger-ui/index.html. La especificación JSON está en http://localhost:8080/v3/api-docs.
+
+## Probar
+
+Los endpoints están en `/api/shipping`. `GET` lista activos por fecha reciente; acepta filtros `code`, `recipient`, `document`, `department`, `province` o `district`. `POST` registra, `PUT /{id}` edita y `PATCH /{id}/deactivate` o `/restore` cambia el estado lógico.
+
+`POST /api/shipping/import` importa `examples/shippings.csv` con 10 envíos. `GET /api/shipping/export/pdf` y `/excel` descargan reportes. El CSV de ejemplo es sencillo: no admite comas dentro de un campo.

@@ -30,7 +30,7 @@ public class ShippingFileRest {
     @GetMapping("/export/pdf")
     public ResponseEntity<byte[]> exportPdf() {
         return ResponseEntity.ok()
-            .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=tasks.pdf")
+            .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=envios.pdf")
             .contentType(MediaType.APPLICATION_PDF)
             .body(files.exportPdf());
     }
@@ -38,7 +38,7 @@ public class ShippingFileRest {
     @GetMapping("/export/excel")
     public ResponseEntity<byte[]> exportExcel() throws IOException {
         return ResponseEntity.ok()
-            .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=tasks.xlsx")
+            .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=envios.xlsx")
             .contentType(MediaType.parseMediaType("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"))
             .body(files.exportExcel());
     }

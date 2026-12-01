@@ -1,6 +1,5 @@
 package hct.matos.guando.eloy.service;
 
-
 import hct.matos.guando.eloy.model.Shipping;
 import hct.matos.guando.eloy.repository.ShippingRepository;
 import com.lowagie.text.Document;
@@ -12,6 +11,7 @@ import java.io.BufferedReader;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStreamReader;
+import java.math.BigDecimal;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
@@ -28,6 +28,7 @@ import org.springframework.web.server.ResponseStatusException;
 @Service
 public class ShippingFileService {
     private final ShippingRepository repository;
+    private static final String HEADER = "trackingCode,senderName,recipientName,recipientDoc,contactNumber,packageWeight,serviceType,department,province,district,deliveryAddress,shipmentStatus";
 
     public ShippingFileService(ShippingRepository repository) {
         this.repository = repository;
@@ -35,54 +36,61 @@ public class ShippingFileService {
 
     @Transactional
     public int importCsv(MultipartFile file) throws IOException {
-        if (file.isEmpty()) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "El archivo está vacío");
-        }
+        if (file.isEmpty()) throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "El archivo está vacío");
         List<Shipping> shippings = new ArrayList<>();
-        try (BufferedReader reader = new BufferedReader(
-                new InputStreamReader(file.getInputStream(), StandardCharsets.UTF_8))) {
+        try (BufferedReader reader = new BufferedReader(new InputStreamReader(file.getInputStream(), StandardCharsets.UTF_8))) {
             String header = reader.readLine();
-            if (header == null || !header.replace("\uFEFF", "").trim().equalsIgnoreCase("product_id,trackingCode, senderName,recipientName,recipientDoc,contactNumber,packageWeight,serviceType,ubiEntrega,deliveryAddress,shipmentStatus,registrationDate,registrationStatus")) {
-                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Cabecera esperada: product_id,trackingCode, senderName,recipientName,recipientDoc,contactNumber,packageWeight,serviceType,ubiEntrega,deliveryAddress,shipmentStatus,registrationDate,registrationStatus");
-            }
+            if (header == null || !header.replace("\uFEFF", "").trim().equalsIgnoreCase(HEADER))
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Cabecera esperada: " + HEADER);
             String line;
             while ((line = reader.readLine()) != null) {
-                if (line.isBlank())
-                    continue;
+                if (line.isBlank()) continue;
                 String[] columns = line.split(",", -1);
-                if (columns.length != 13 || columns[0].isBlank()
-                        || columns[0].trim().length() > 120 || columns[1].trim().length() > 300) {
-                    throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Fila CSV inválida: " + line);
+                if (columns.length != 12) throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Fila CSV inválida: " + line);
+                try {
+                    Shipping shipping = new Shipping();
+                    shipping.setTrackingCode(columns[0].trim());
+                    shipping.setSenderName(columns[1].trim());
+                    shipping.setRecipientName(columns[2].trim());
+                    shipping.setRecipientDoc(columns[3].trim());
+                    shipping.setContactNumber(columns[4].trim());
+                    shipping.setPackageWeight(new BigDecimal(columns[5].trim()));
+                    shipping.setServiceType(columns[6].trim());
+                    shipping.setDepartment(columns[7].trim());
+                    shipping.setProvince(columns[8].trim());
+                    shipping.setDistrict(columns[9].trim());
+                    shipping.setDeliveryAddress(columns[10].trim());
+                    shipping.setShipmentStatus(columns[11].trim());
+                    shippings.add(shipping);
+                } catch (NumberFormatException exception) {
+                    throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Número inválido en fila CSV: " + line);
                 }
-                Shipping shipping = new Shipping();
-                shipping.setShipping_id(null);
-                shipping.setActive(true);
-                shippings.add(shipping);
             }
         }
-        if (shippings.size() < 10) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "El CSV debe contener al menos 10 envíos");
-        }
+        if (shippings.size() < 10) throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "El CSV debe contener al menos 10 envíos");
         repository.saveAll(shippings);
         return shippings.size();
     }
 
     public byte[] exportPdf() {
-        List<Shipping> shippings = repository.findAll(Sort.by("id"));
+        List<Shipping> shippings = repository.findAll(Sort.by(Sort.Direction.DESC, "registrationDate"));
         ByteArrayOutputStream output = new ByteArrayOutputStream();
         Document document = new Document();
         try {
             PdfWriter.getInstance(document, output);
             document.open();
-            document.add(new Paragraph("Reporte de envíos"));
+            Paragraph title = new Paragraph("Reporte de envíos");
+            title.setSpacingAfter(16f);
+            document.add(title);
             PdfPTable table = new PdfPTable(4);
-            for (String heading : List.of("Product ID", "Código de Seguimiento", "Dirección de Entrega", "Activo"))
-                table.addCell(heading);
+            table.setWidthPercentage(100);
+            table.getDefaultCell().setPadding(5f);
+            for (String heading : List.of("ID", "Seguimiento", "Destinatario", "Estado")) table.addCell(heading);
             for (Shipping shipping : shippings) {
-                table.addCell(shipping.getShipping_id().toString());
+                table.addCell(shipping.getId().toString());
                 table.addCell(shipping.getTrackingCode());
-                table.addCell(shipping.getDeliveryAddress() == null ? "" : shipping.getDeliveryAddress());
-                table.addCell(shipping.isActive() ? "Si" : "No");
+                table.addCell(shipping.getRecipientName());
+                table.addCell(shipping.getShipmentStatus());
             }
             document.add(table);
         } catch (DocumentException exception) {
@@ -94,35 +102,24 @@ public class ShippingFileService {
     }
 
     public byte[] exportExcel() throws IOException {
-        List<Shipping> shippings = repository.findAll(Sort.by("id"));
+        List<Shipping> shippings = repository.findAll(Sort.by(Sort.Direction.DESC, "registrationDate"));
         try (XSSFWorkbook workbook = new XSSFWorkbook(); ByteArrayOutputStream output = new ByteArrayOutputStream()) {
             Sheet sheet = workbook.createSheet("Envíos");
+            String[] headings = { "ID", "Seguimiento", "Remitente", "Destinatario", "Documento", "Teléfono", "Peso kg", "Servicio", "Departamento", "Provincia", "Distrito", "Dirección", "Estado", "Registro", "Activo" };
             Row header = sheet.createRow(0);
-            String[] headings = { "ID", "Código de Seguimiento", "Dirección de Entrega", "Activo" };
-            for (int column = 0; column < headings.length; column++) {
-                header.createCell(column).setCellValue(headings[column]);
-            }
+            for (int i = 0; i < headings.length; i++) header.createCell(i).setCellValue(headings[i]);
             for (int index = 0; index < shippings.size(); index++) {
-                Shipping shipping = shippings.get(index);
+                Shipping s = shippings.get(index);
                 Row row = sheet.createRow(index + 1);
-                row.createCell(0).setCellValue(shipping.getShipping_id());
-                row.createCell(1).setCellValue(shipping.getTrackingCode());
-                row.createCell(2).setCellValue(shipping.getDeliveryAddress() == null ? "" : shipping.getDeliveryAddress());
-                row.createCell(3).setCellValue(shipping.isActive() ? "Sí" : "No");
-                row.createCell(4).setCellValue(shipping.getRegistrationDate() == null ? "" : shipping.getRegistrationDate().toString());
-                row.createCell(5).setCellValue(shipping.getRegistrationStatus() == null ? "" : shipping.getRegistrationStatus());
-                row.createCell(6).setCellValue(shipping.getShipmentStatus() == null ? "" : shipping.getShipmentStatus());
-                row.createCell(7).setCellValue(shipping.getServiceType() == null ? "" : shipping.getServiceType());
-                row.createCell(8).setCellValue(shipping.getUbiEntrega() == null ? "" : shipping.getUbiEntrega());
-                row.createCell(9).setCellValue(shipping.getSenderName() == null ? "" : shipping.getSenderName());
-                row.createCell(10).setCellValue(shipping.getRecipientName() == null ? "" : shipping.getRecipientName());
-                row.createCell(11).setCellValue(shipping.getRecipientDoc() == null ? "" : shipping.getRecipientDoc().toString());
-                row.createCell(12).setCellValue(shipping.getContactNumber() == null ? "" : shipping.getContactNumber().toString());
-                row.createCell(13).setCellValue(shipping.getPackageWeight() == null ? "" : shipping.getPackageWeight().toString());
-                row.createCell(14).setCellValue(shipping.getProduct_id() == null ? "" : shipping.getProduct_id().toString());
+                String[] values = { String.valueOf(s.getId()), s.getTrackingCode(), s.getSenderName(),
+                    s.getRecipientName(), s.getRecipientDoc(), s.getContactNumber(),
+                    s.getPackageWeight().toString(), s.getServiceType(), s.getDepartment(),
+                    s.getProvince(), s.getDistrict(),
+                    s.getDeliveryAddress(), s.getShipmentStatus(), s.getRegistrationDate().toString(),
+                    s.isActive() ? "Sí" : "No" };
+                for (int i = 0; i < values.length; i++) row.createCell(i).setCellValue(values[i]);
             }
-            for (int column = 0; column < headings.length; column++)
-                sheet.autoSizeColumn(column);
+            for (int i = 0; i < headings.length; i++) sheet.autoSizeColumn(i);
             workbook.write(output);
             return output.toByteArray();
         }

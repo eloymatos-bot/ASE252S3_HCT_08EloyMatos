@@ -1,0 +1,11 @@
+trackingCode,senderName,recipientName,recipientDoc,contactNumber,packageWeight,serviceType,department,province,district,deliveryAddress,shipmentStatus
+VE0001,Ana Perez,Luis Rojas,70123451,987654321,1.50,ESTANDAR,Lima,Lima,Miraflores,Av Larco 100,PENDIENTE
+VE0002,Juan Soto,Maria Diaz,70123452,987654322,2.25,EXPRES,Lima,Lima,Surco,Av Primavera 200,EN_TRANSITO
+VE0003,Rosa Vega,Pedro Leon,70123453,987654323,0.75,ESTANDAR,Lima,Lima,San Isidro,Av Javier Prado 300,PENDIENTE
+VE0004,Carlos Ruiz,Elena Paz,70123454,987654324,3.00,EXPRES,Arequipa,Arequipa,Cayma,Av Ejercito 400,ENTREGADO
+VE0005,Lucia Mora,Raul Gil,70123455,987654325,1.20,ESTANDAR,Arequipa,Arequipa,Cerro Colorado,Calle Lima 500,PENDIENTE
+VE0006,Diego Luna,Sofia Cruz,70123456,987654326,4.10,EXPRES,Cusco,Cusco,San Sebastian,Av Cultura 600,EN_TRANSITO
+VE0007,Julia Rey,Oscar Cano,70123457,987654327,2.00,ESTANDAR,Cusco,Cusco,Wanchaq,Av Sol 700,CANCELADO
+VE0008,Marco Paz,Nora Vera,70123458,987654328,0.90,EXPRES,La Libertad,Trujillo,Victor Larco,Av Fatima 800,PENDIENTE
+VE0009,Ines Sol,David Rios,70123459,987654329,5.25,ESTANDAR,Piura,Piura,Castilla,Av Grau 900,ENTREGADO
+VE0010,Jose Lima,Clara Torres,70123460,987654330,1.75,EXPRES,Lambayeque,Chiclayo,Pimentel,Av Mar 1000,PENDIENTE
