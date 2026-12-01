@@ -10,3 +10,5 @@ Spring Boot 3.5, Java 25 y SQL Server. Una sola entidad (`Task`) con CRUD, desac
 4. Abre http://localhost:8080/swagger-ui/index.html.
 
 La API está en `/api/tasks`: GET, POST, PUT y PATCH para desactivar o restaurar.
+
+Los cuatro scripts de práctica para PBD están separados en `sql/pbd/`. Son plantillas en español para adaptar al caso de la hackathon; no son la estructura usada por esta API de ejemplo.
