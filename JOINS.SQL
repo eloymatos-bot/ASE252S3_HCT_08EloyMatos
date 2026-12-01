@@ -1,16 +1,18 @@
--- JOIN entre la tabla maestra y la transaccional.
-SELECT t.code, t.name
-FROM dbo.Product AS t
-INNER JOIN dbo.Shipping AS m ON m.product_id = t.product_id
-ORDER BY t.code, m.registrationDate;
+USE HackathonPractice;
 GO
 
--- Vista opcional de la misma consulta.
-CREATE VIEW dbo.ViewTransactions AS
-SELECT t.code, t.name, m.registrationDate
-FROM dbo.Product AS t
-INNER JOIN dbo.Shipping AS m ON m.product_id = t.product_id;
+-- Consultar el envío y su historial.
+SELECT s.trackingCode, s.recipientName, e.eventStatus, e.eventDate
+FROM dbo.Shipping AS s
+INNER JOIN dbo.ShippingEvent AS e ON e.shipping_id = s.Shipping_id
+ORDER BY e.eventDate DESC;
 GO
 
-SELECT * FROM dbo.ViewTransactions;
+CREATE VIEW dbo.ViewShippingHistory AS
+SELECT s.trackingCode, s.recipientName, e.eventStatus, e.eventDate
+FROM dbo.Shipping AS s
+INNER JOIN dbo.ShippingEvent AS e ON e.shipping_id = s.Shipping_id;
+GO
+
+SELECT * FROM dbo.ViewShippingHistory;
 GO
