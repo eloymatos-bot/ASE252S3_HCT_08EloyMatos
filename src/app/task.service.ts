@@ -23,4 +23,5 @@ export class TaskService {
   edit(id: number, input: TaskInput) { return this.http.put<Task>(`${this.url}/${id}`, input); }
   deactivate(id: number) { return this.http.patch<Task>(`${this.url}/${id}/deactivate`, {}); }
   restore(id: number) { return this.http.patch<Task>(`${this.url}/${id}/restore`, {}); }
+  exportPdf() { return this.http.get(`${this.url}/export/pdf`, { responseType: 'blob' }); }
 }

@@ -40,7 +40,10 @@ export class AppComponent implements OnInit {
   }
 
   async save(form: NgForm): Promise<void> {
-    if (form.invalid) return;
+    if (form.invalid || !this.title.trim()) {
+      this.error = 'Escribe un título válido.';
+      return;
+    }
     this.error = '';
     try {
       const input = { title: this.title.trim(), description: this.description.trim() };
@@ -60,6 +63,21 @@ export class AppComponent implements OnInit {
       await this.load();
     } catch {
       this.error = 'No se pudo cambiar el estado.';
+    }
+  }
+
+  async downloadPdf(): Promise<void> {
+    this.error = '';
+    try {
+      const file = await firstValueFrom(this.api.exportPdf());
+      const url = URL.createObjectURL(file);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = 'tareas.pdf';
+      link.click();
+      URL.revokeObjectURL(url);
+    } catch {
+      this.error = 'No se pudo descargar el reporte PDF.';
     }
   }
 }

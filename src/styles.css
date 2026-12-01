@@ -6,6 +6,8 @@ input { box-sizing: border-box; width: 100%; padding: 10px; border: 1px solid #a
 button { padding: 10px 16px; border: 0; border-radius: 6px; background: #24568a; color: white; cursor: pointer; }
 button:disabled { opacity: .5; cursor: not-allowed; }
 .actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 16px; }
+.section-heading { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+.section-heading .actions { margin-top: 0; }
 ul { padding: 0; list-style: none; }
 li { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px 0; border-top: 1px solid #e1e7ee; }
 .error, small { color: #b42318; }

@@ -6,13 +6,13 @@
     <h2>{{ editingId === null ? 'Nueva tarea' : 'Editar tarea' }}</h2>
     <label for="title">Título</label>
     <input id="title" name="title" [(ngModel)]="title" required maxlength="120" #titleField="ngModel">
-    @if (titleField.invalid && titleField.touched) { <small>Escribe un título.</small> }
+    @if ((titleField.invalid || !title.trim()) && titleField.touched) { <small>Escribe un título válido.</small> }
 
     <label for="description">Descripción</label>
     <input id="description" name="description" [(ngModel)]="description" maxlength="300">
 
     <div class="actions">
-      <button type="submit" [disabled]="form.invalid">Guardar</button>
+      <button type="submit" [disabled]="form.invalid || !title.trim()">Guardar</button>
       @if (editingId !== null) { <button type="button" (click)="clear(form)">Cancelar</button> }
     </div>
   </form>
@@ -20,10 +20,15 @@
   @if (error) { <p class="error" role="alert">{{ error }}</p> }
 
   <section>
-    <h2>Tareas {{ showActive ? 'activas' : 'inactivas' }}</h2>
-    <button type="button" (click)="showActive = !showActive; load()">
-      Ver {{ showActive ? 'inactivas' : 'activas' }}
-    </button>
+    <div class="section-heading">
+      <h2>Tareas {{ showActive ? 'activas' : 'inactivas' }}</h2>
+      <div class="actions">
+        <button type="button" (click)="showActive = !showActive; load()">
+          Ver {{ showActive ? 'inactivas' : 'activas' }}
+        </button>
+        <button type="button" (click)="downloadPdf()">Descargar PDF</button>
+      </div>
+    </div>
     <ul>
       @for (task of tasks; track task.id) {
         <li>
