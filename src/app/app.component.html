@@ -1,0 +1,41 @@
+<main>
+  <h1>Práctica de hackathon</h1>
+  <p>Ejemplo pequeño: registrar, editar, desactivar y restaurar tareas.</p>
+
+  <form #form="ngForm" (ngSubmit)="save(form)">
+    <h2>{{ editingId === null ? 'Nueva tarea' : 'Editar tarea' }}</h2>
+    <label for="title">Título</label>
+    <input id="title" name="title" [(ngModel)]="title" required maxlength="120" #titleField="ngModel">
+    @if (titleField.invalid && titleField.touched) { <small>Escribe un título.</small> }
+
+    <label for="description">Descripción</label>
+    <input id="description" name="description" [(ngModel)]="description" maxlength="300">
+
+    <div class="actions">
+      <button type="submit" [disabled]="form.invalid">Guardar</button>
+      @if (editingId !== null) { <button type="button" (click)="clear(form)">Cancelar</button> }
+    </div>
+  </form>
+
+  @if (error) { <p class="error" role="alert">{{ error }}</p> }
+
+  <section>
+    <h2>Tareas {{ showActive ? 'activas' : 'inactivas' }}</h2>
+    <button type="button" (click)="showActive = !showActive; load()">
+      Ver {{ showActive ? 'inactivas' : 'activas' }}
+    </button>
+    <ul>
+      @for (task of tasks; track task.id) {
+        <li>
+          <div><strong>{{ task.title }}</strong><br>{{ task.description }}</div>
+          <div class="actions">
+            @if (task.active) { <button type="button" (click)="edit(task)">Editar</button> }
+            <button type="button" (click)="changeState(task)">{{ task.active ? 'Desactivar' : 'Restaurar' }}</button>
+          </div>
+        </li>
+      } @empty {
+        <li>No hay tareas en esta lista.</li>
+      }
+    </ul>
+  </section>
+</main>
