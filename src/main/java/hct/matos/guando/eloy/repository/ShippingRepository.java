@@ -1,8 +1,9 @@
-package pe.edu.vallegrande.practica;
+package hct.matos.guando.eloy.repository;
 
+import hct.matos.guando.eloy.model.Shipping;
 import java.util.List;
 import org.springframework.data.jpa.repository.JpaRepository;
 
-public interface TaskRepository extends JpaRepository<Task, Integer> {
-    List<Task> findByActiveOrderByIdAsc(boolean active);
+public interface ShippingRepository extends JpaRepository<Shipping, Integer> {
+    List<Shipping> findByActiveOrderByIdAsc(boolean active);
 }

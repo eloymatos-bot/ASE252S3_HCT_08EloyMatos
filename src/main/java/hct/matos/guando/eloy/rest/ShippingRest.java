@@ -1,5 +1,7 @@
-package pe.edu.vallegrande.practica;
+package hct.matos.guando.eloy.rest;
 
+import hct.matos.guando.eloy.repository.ShippingRepository;
+import hct.matos.guando.eloy.model.Shipping;
 import java.net.URI;
 import java.util.List;
 import org.springframework.http.ResponseEntity;
@@ -9,53 +11,66 @@ import org.springframework.web.server.ResponseStatusException;
 import jakarta.validation.Valid;
 
 @RestController
-@RequestMapping("/api/tasks")
+@RequestMapping("/api/shipping")
 @CrossOrigin(origins = "http://localhost:4200")
-public class TaskRest {
-    private final TaskRepository repository;
+public class ShippingRest {
+    private final ShippingRepository repository;
 
-    public TaskRest(TaskRepository repository) { this.repository = repository; }
+    public ShippingRest(ShippingRepository repository) { this.repository = repository; }
 
     @GetMapping
-    public List<Task> list(@RequestParam(defaultValue = "true") boolean active) {
+    public List<Shipping> list(@RequestParam(defaultValue = "true") boolean active) {
         return repository.findByActiveOrderByIdAsc(active);
     }
 
     @GetMapping("/{id}")
-    public Task get(@PathVariable Integer id) { return find(id); }
+    public Shipping get(@PathVariable Integer id) { return find(id); }
 
     @PostMapping
-    public ResponseEntity<Task> create(@Valid @RequestBody Task input) {
-        input.setId(null);
+    public ResponseEntity<Shipping> create(@Valid @RequestBody Shipping input) {
+        input.setShipping_id(null);
         input.setActive(true);
-        Task saved = repository.save(input);
-        return ResponseEntity.created(URI.create("/api/tasks/" + saved.getId())).body(saved);
+        Shipping saved = repository.save(input);
+        return ResponseEntity.created(URI.create("/api/shipping/" + saved.getShipping_id())).body(saved);
     }
 
     @PutMapping("/{id}")
-    public Task edit(@PathVariable Integer id, @Valid @RequestBody Task input) {
-        Task task = find(id);
-        task.setTitle(input.getTitle());
-        task.setDescription(input.getDescription());
-        return repository.save(task);
+    public Shipping edit(@PathVariable Integer id, @Valid @RequestBody Shipping input) {
+        Shipping shipping = find(id);
+        shipping.setShipping_id(input.getShipping_id());
+        shipping.setProduct_id(input.getProduct_id());
+        shipping.setTrackingCode(input.getTrackingCode());
+        shipping.setSenderName(input.getSenderName());
+        shipping.setRecipientName(input.getRecipientName());
+        shipping.setRecipientDoc(input.getRecipientDoc());
+        shipping.setContactNumber(input.getContactNumber());
+        shipping.setPackageWeight(input.getPackageWeight());
+        shipping.setServiceType(input.getServiceType());
+        shipping.setUbiEntrega(input.getUbiEntrega());
+        shipping.setDeliveryAddress(input.getDeliveryAddress());
+        shipping.setShipmentStatus(input.getShipmentStatus());
+        shipping.setRegistrationDate(input.getRegistrationDate());
+        shipping.setRegistrationStatus(input.getRegistrationStatus());
+        shipping.setActive(input.isActive());
+        return repository.save(shipping);
     }
 
     @PatchMapping("/{id}/deactivate")
-    public Task deactivate(@PathVariable Integer id) {
-        Task task = find(id);
-        task.setActive(false);
-        return repository.save(task);
+    public Shipping deactivate(@PathVariable Integer Shipping_id) {
+        Shipping shipping = find(Shipping_id);
+        shipping.setActive(false);
+        return repository.save(shipping);
     }
 
     @PatchMapping("/{id}/restore")
-    public Task restore(@PathVariable Integer id) {
-        Task task = find(id);
-        task.setActive(true);
-        return repository.save(task);
+    public Shipping restore(@PathVariable Integer Shipping_id) {
+        Shipping shipping = find(Shipping_id);
+        shipping.setActive(true);
+        return repository.save(shipping);
     }
 
-    private Task find(Integer id) {
-        return repository.findById(id).orElseThrow(
-            () -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Tarea no encontrada"));
+    private Shipping find(Integer Shipping_id) {
+        return repository.findById(Shipping_id).orElseThrow(
+            () -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Envío no encontrado"));
     }
 }

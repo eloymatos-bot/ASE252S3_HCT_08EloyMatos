@@ -1,5 +1,6 @@
-package pe.edu.vallegrande.practica;
+package hct.matos.guando.eloy.rest;
 
+import hct.matos.guando.eloy.service.ShippingFileService;
 import java.io.IOException;
 import java.util.Map;
 import org.springframework.http.HttpHeaders;
@@ -13,11 +14,11 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
 @RestController
-@RequestMapping("/api/tasks")
-public class TaskFileRest {
-    private final TaskFileService files;
+@RequestMapping("/api/shipping")
+public class ShippingFileRest {
+    private final ShippingFileService files;
 
-    public TaskFileRest(TaskFileService files) {
+    public ShippingFileRest(ShippingFileService files) {
         this.files = files;
     }
 
