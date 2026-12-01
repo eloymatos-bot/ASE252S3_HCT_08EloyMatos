@@ -1,0 +1,11 @@
+title,description
+Preparar modelo,Diagrama de dos tablas
+Crear base,Script de estructura
+Cargar datos,Diez registros iniciales
+Consultar tareas,Probar listado
+Registrar tarea,Probar formulario
+Editar tarea,Actualizar descripción
+Desactivar tarea,Eliminación lógica
+Restaurar tarea,Volver a activar
+Exportar PDF,Reporte de tareas
+Exportar Excel,Hoja de cálculo
