@@ -1,45 +1,114 @@
-<main>
-  <h1>Práctica de hackathon</h1>
-  <p>Ejemplo pequeño: registrar, editar, desactivar y restaurar tareas.</p>
+<main class="page">
+  <header class="page-header">
+    <h1>ValExpress · Gestión de envíos</h1>
+    <p>Registra, consulta y actualiza tus envíos.</p>
+  </header>
 
-  <form #form="ngForm" (ngSubmit)="save(form)">
-    <h2>{{ editingId === null ? 'Nueva tarea' : 'Editar tarea' }}</h2>
-    <label for="title">Título</label>
-    <input id="title" name="title" [(ngModel)]="title" required maxlength="120" #titleField="ngModel">
-    @if ((titleField.invalid || !title.trim()) && titleField.touched) { <small>Escribe un título válido.</small> }
-
-    <label for="description">Descripción</label>
-    <input id="description" name="description" [(ngModel)]="description" maxlength="300">
-
-    <div class="actions">
-      <button type="submit" [disabled]="form.invalid || !title.trim()">Guardar</button>
-      @if (editingId !== null) { <button type="button" (click)="clear(form)">Cancelar</button> }
+  <form class="panel" #shippingForm="ngForm" (ngSubmit)="save(shippingForm)">
+    <h2>{{ editingId === null ? 'Nuevo envío' : 'Editar envío' }}</h2>
+    <div class="form-grid">
+      <label>Código de seguimiento
+        <input name="trackingCode" [(ngModel)]="input.trackingCode" required maxlength="20">
+      </label>
+      <label>Nombre del remitente
+        <input name="senderName" [(ngModel)]="input.senderName" required maxlength="100">
+      </label>
+      <label>Nombre del destinatario
+        <input name="recipientName" [(ngModel)]="input.recipientName" required maxlength="100">
+      </label>
+      <label>Documento del destinatario
+        <input name="recipientDoc" [(ngModel)]="input.recipientDoc" required pattern="[0-9]{8,20}" maxlength="20" inputmode="numeric">
+      </label>
+      <label>Teléfono de contacto
+        <input name="contactNumber" [(ngModel)]="input.contactNumber" required pattern="[0-9]{9,20}" maxlength="20" inputmode="tel">
+      </label>
+      <label>Peso del paquete (kg)
+        <input name="packageWeight" [(ngModel)]="input.packageWeight" type="number" required min="0.01" step="0.01">
+      </label>
+      <label>Tipo de servicio
+        <select name="serviceType" [(ngModel)]="input.serviceType" required>
+          <option value="">Selecciona</option>
+          <option value="ESTANDAR">Estándar</option>
+          <option value="EXPRES">Exprés</option>
+        </select>
+      </label>
+      <label>Departamento
+        <input name="department" [(ngModel)]="input.department" required maxlength="100">
+      </label>
+      <label>Provincia
+        <input name="province" [(ngModel)]="input.province" required maxlength="100">
+      </label>
+      <label>Distrito
+        <input name="district" [(ngModel)]="input.district" required maxlength="100">
+      </label>
+      <label>Dirección de entrega
+        <input name="deliveryAddress" [(ngModel)]="input.deliveryAddress" required maxlength="100">
+      </label>
+      <label>Estado del envío
+        <select name="shipmentStatus" [(ngModel)]="input.shipmentStatus" required>
+          <option value="PENDIENTE">Pendiente</option>
+          <option value="EN_TRANSITO">En tránsito</option>
+          <option value="ENTREGADO">Entregado</option>
+          <option value="CANCELADO">Cancelado</option>
+        </select>
+      </label>
     </div>
+    <div class="actions">
+      <button type="submit" [disabled]="shippingForm.invalid || busy">{{ editingId === null ? 'Guardar' : 'Actualizar' }}</button>
+      @if (editingId !== null) {
+        <button type="button" class="secondary" (click)="clear(shippingForm)">Cancelar</button>
+      }
+    </div>
+    <p class="hint">La fecha de registro y el estado activo se asignan automáticamente.</p>
   </form>
 
-  @if (error) { <p class="error" role="alert">{{ error }}</p> }
+  @if (error) { <p class="notice error" role="alert">{{ error }}</p> }
+  @if (message) { <p class="notice success" role="status">{{ message }}</p> }
 
-  <section>
+  <section class="panel">
     <div class="section-heading">
-      <h2>Tareas {{ showActive ? 'activas' : 'inactivas' }}</h2>
+      <h2>Envíos {{ showActive ? 'activos' : 'inactivos' }}</h2>
       <div class="actions">
-        <button type="button" (click)="showActive = !showActive; load()">
-          Ver {{ showActive ? 'inactivas' : 'activas' }}
-        </button>
-        <button type="button" (click)="downloadPdf()">Descargar PDF</button>
+        <button type="button" (click)="showActive = !showActive; load()">Ver {{ showActive ? 'inactivos' : 'activos' }}</button>
+        <button type="button" (click)="download('pdf')">Descargar PDF</button>
+        <button type="button" (click)="download('excel')">Descargar Excel</button>
       </div>
     </div>
-    <ul>
-      @for (task of tasks; track task.id) {
+
+    <div class="filters">
+      <input aria-label="Buscar por código" placeholder="Código" [(ngModel)]="filters.code">
+      <input aria-label="Buscar por destinatario" placeholder="Destinatario" [(ngModel)]="filters.recipient">
+      <input aria-label="Buscar por documento" placeholder="Documento" [(ngModel)]="filters.document">
+      <input aria-label="Filtrar por departamento" placeholder="Departamento" [(ngModel)]="filters.department">
+      <input aria-label="Filtrar por provincia" placeholder="Provincia" [(ngModel)]="filters.province">
+      <input aria-label="Filtrar por distrito" placeholder="Distrito" [(ngModel)]="filters.district">
+      <button type="button" (click)="load()">Buscar</button>
+    </div>
+
+    <ul class="shipping-list">
+      @for (shipping of shippings; track shipping.id) {
         <li>
-          <div><strong>{{ task.title }}</strong><br>{{ task.description }}</div>
-          <div class="actions">
-            @if (task.active) { <button type="button" (click)="edit(task)">Editar</button> }
-            <button type="button" (click)="changeState(task)">{{ task.active ? 'Desactivar' : 'Restaurar' }}</button>
+          <div class="shipping-main">
+            <strong>{{ shipping.trackingCode }}</strong>
+            <span>{{ shipping.senderName }}</span>
+            <span>{{ shipping.recipientName }}</span>
+            <span>{{ shipping.shipmentStatus.replace('_', ' ') }}</span>
           </div>
+          <div class="shipping-actions">
+            @if (shipping.active) {
+              <button type="button" (click)="edit(shipping)">Editar</button>
+            }
+            <button type="button" (click)="changeState(shipping)">{{ shipping.active ? 'Desactivar' : 'Restaurar' }}</button>
+          </div>
+          <details>
+            <summary>Ver detalle</summary>
+            <p>Documento: {{ shipping.recipientDoc }} · Teléfono: {{ shipping.contactNumber }} · Peso: {{ shipping.packageWeight }} kg</p>
+            <p>Entrega: {{ shipping.department }}, {{ shipping.province }}, {{ shipping.district }} · {{ shipping.deliveryAddress }}</p>
+            <p>Servicio: {{ shipping.serviceType }} · Registro: {{ shipping.registrationDate }}</p>
+          </details>
         </li>
       } @empty {
-        <li>No hay tareas en esta lista.</li>
+        <li class="empty">No hay envíos para mostrar.</li>
       }
     </ul>
   </section>

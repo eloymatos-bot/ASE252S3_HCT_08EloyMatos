@@ -1,12 +1,11 @@
-# Práctica de hackathon — frontend
+# ValExpress — frontend
 
-Angular 19. Una pantalla para listar, crear, editar, desactivar y restaurar tareas, con validación de campos y descarga de un reporte PDF.
-Este ejemplo es para practicar; mañana adaptaremos los nombres al caso real.
+Interfaz Angular para gestionar envíos. Permite registrar, listar, buscar, editar, desactivar y restaurar envíos, además de descargar reportes PDF y Excel.
 
 ## Ejecutar
 
-1. Inicia el backend en el puerto 8080.
-2. En esta carpeta: `npm ci` y luego `npm start`.
-3. Abre http://localhost:4200.
+1. Inicia el backend de ValExpress en `http://localhost:8080`.
+2. En esta carpeta ejecuta `npm ci` y `npm start`.
+3. Abre `http://localhost:4200`.
 
-El archivo `proxy.conf.json` envía las llamadas `/api` al backend local.
+El archivo `proxy.conf.json` dirige las solicitudes `/api` al backend. La fecha de registro y el estado activo los asigna el backend.
